@@ -1,0 +1,17 @@
+{
+  "name": "Adam Cardoso",
+  "password": "Strong_P@ssw0rd!",
+  "dayOfBirth": "10",
+  "monthOfBirth": "6",
+  "yearOfBirth": "1992",
+  "firstName": "Adam",
+  "lastName": "Cardoso",
+  "company": "ACME LTDA",
+  "address1": "Rua Exemplo, 123",
+  "address2": "Apto 45",
+  "country": "Canada",
+  "state": "Ontario",
+  "city": "Toronto",
+  "zipcode": "M5H 2N2",
+  "mobileNumber": "+1 416 555 1212"
+}

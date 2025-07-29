@@ -1,0 +1,99 @@
+name: E2E - Cypress
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: Run Cypress tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Run Cypress (headless)
+        run: npm run cypress:run
+
+      - name: Upload raw mochawesome JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mochawesome-json
+          path: cypress/reports/mochawesome/*.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  report:
+    name: Generate HTML report
+    runs-on: ubuntu-latest
+    needs: tests
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Download mochawesome JSON
+        uses: actions/download-artifact@v4
+        with:
+          name: mochawesome-json
+          path: cypress/reports/mochawesome
+
+      - name: Merge & generate HTML report
+        run: |
+          npm run report:merge
+          npm run report:generate
+
+      - name: Upload final HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: mochawesome-html-report
+          path: cypress/reports/mochawesome/html
+          retention-days: 30
+
+  publish-pages:
+    name: Publish report to GitHub Pages
+    runs-on: ubuntu-latest
+    needs: report
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Download final report
+        uses: actions/download-artifact@v4
+        with:
+          name: mochawesome-html-report
+          path: ./public
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
